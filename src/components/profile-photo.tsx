@@ -20,7 +20,7 @@ export function ProfilePhoto({ src, name }: { src: string | null; name: string }
       const context = canvas.getContext("2d");
       if (!context) { image.close(); throw new Error("Не удалось обработать фото."); }
       const side = Math.min(image.width, image.height);
-      context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 96, 96);
+      context.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 0, 0, 96, 96);
       image.close();
       const photo = canvas.toDataURL("image/jpeg", 0.65);
       const url = await storeProfilePhoto({ data: photo });
