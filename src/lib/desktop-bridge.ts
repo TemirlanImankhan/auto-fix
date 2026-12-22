@@ -7,6 +7,7 @@ export type OfflineDiagnosis = {
 };
 
 export type AutoFixDesktopBridge = {
+  isDesktop?: boolean;
   listOfflineDiagnoses: () => Promise<OfflineDiagnosis[]>;
   saveOfflineDiagnosis: (report: OfflineDiagnosis) => Promise<void>;
   removeOfflineDiagnoses: (ids: string[]) => Promise<void>;

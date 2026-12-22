@@ -1,6 +1,20 @@
-const { app, BrowserWindow, dialog, ipcMain, Menu } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, Menu, protocol } = require("electron");
 const { readFile, writeFile } = require("node:fs/promises");
 const path = require("node:path");
+
+const OFFLINE_SCHEME = "autofix-offline";
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: OFFLINE_SCHEME,
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      codeCache: true,
+    },
+  },
+]);
 
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
 const offlineReportsPath = () => path.join(app.getPath("userData"), "offline-diagnoses.enc");
@@ -80,9 +94,47 @@ function createOfflineWindow() {
     },
   });
   installOfflineSerialPermissions(mainWindow);
-  const packed = path.join(process.resourcesPath, "offline", "index.html");
-  const unpacked = path.join(__dirname, "build", "offline", "index.html");
-  void mainWindow.loadFile(require("node:fs").existsSync(packed) ? packed : unpacked);
+  void mainWindow.loadURL(`${OFFLINE_SCHEME}://app/index.html`);
+}
+
+function offlineRoot() {
+  const packed = path.join(process.resourcesPath, "offline");
+  const unpacked = path.join(__dirname, "build", "offline");
+  return require("node:fs").existsSync(packed) ? packed : unpacked;
+}
+
+async function serveOfflineRequest(request) {
+  const url = new URL(request.url);
+  if (url.hostname !== "app") return new Response("Not found", { status: 404 });
+
+  let pathname;
+  try {
+    pathname = decodeURIComponent(url.pathname);
+  } catch {
+    return new Response("Bad request", { status: 400 });
+  }
+  if (!pathname || pathname === "/") pathname = "/index.html";
+
+  const root = offlineRoot();
+  const filePath = path.resolve(root, `.${pathname}`);
+  if (filePath !== root && !filePath.startsWith(`${root}${path.sep}`)) {
+    return new Response("Forbidden", { status: 403 });
+  }
+
+  try {
+    const body = await readFile(filePath);
+    const extension = path.extname(filePath).toLowerCase();
+    const contentType =
+      extension === ".html" ? "text/html; charset=utf-8" :
+      extension === ".js" ? "text/javascript; charset=utf-8" :
+      extension === ".css" ? "text/css; charset=utf-8" :
+      extension === ".json" ? "application/json; charset=utf-8" :
+      extension === ".svg" ? "image/svg+xml" :
+      "application/octet-stream";
+    return new Response(body, { status: 200, headers: { "content-type": contentType } });
+  } catch {
+    return new Response("Not found", { status: 404 });
+  }
 }
 
 function createSetupWindow() {
@@ -166,6 +218,7 @@ function createAppWindow(siteUrl) {
     title: "AutoFix",
     backgroundColor: "#0b1110",
     webPreferences: {
+      preload: path.join(__dirname, "preload.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -212,6 +265,11 @@ ipcMain.handle("autofix:save-site-url", async (event, raw) => {
 });
 
 app.whenReady().then(async () => {
+  protocol.handle(OFFLINE_SCHEME, serveOfflineRequest);
+  if (process.argv.includes("--offline-test")) {
+    createOfflineWindow();
+    return;
+  }
   const siteUrl = await readSiteUrl();
   const template = [{
     label: "AutoFix",

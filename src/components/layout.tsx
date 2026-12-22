@@ -10,6 +10,7 @@ import { AssistantWidget } from "@/components/assistant-widget";
 import { DrivingCar } from "@/components/driving-car";
 import { RobotIllustration } from "@/components/robot-illustration";
 import { useSettings } from "@/lib/settings";
+import { getAutoFixDesktopBridge } from "@/lib/desktop-bridge";
 
 const NAV = {
   ru: ["Обзор", "Диагностика", "Автомобили", "Обслуживание", "История", "Исследование"],
@@ -39,6 +40,7 @@ function BackNavigation() {
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  const isDesktop = getAutoFixDesktopBridge()?.isDesktop === true;
   const { user, isPending } = useCurrentUserState();
   const { settings } = useSettings();
   const t = useTranslation();
@@ -82,16 +84,18 @@ export function AppLayout({ children }: { children: ReactNode }) {
               <Link to="/login" className="inline-flex min-h-10 items-center rounded-lg border border-border px-4 text-sm font-medium text-fg transition-colors hover:border-primary/60 hover:bg-surface">{signInLabel}</Link>
             )}
           </div>
-          <a href={WINDOWS_DOWNLOAD_URL} className="hidden min-h-10 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary/90 md:inline-flex">
-            <Download className="size-4" />{t("Скачать")}
-          </a>
+          {!isDesktop && (
+            <a href={WINDOWS_DOWNLOAD_URL} className="hidden min-h-10 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary/90 md:inline-flex">
+              <Download className="size-4" />{t("Скачать")}
+            </a>
+          )}
           <button type="button" className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-fg xl:hidden" onClick={() => setOpen((v) => !v)} aria-label={open ? "Закрыть меню" : "Открыть меню"}>
             {open ? <X className="size-4" /> : <Menu className="size-4" />}
           </button>
         </div>
         {open ? <nav className="grid gap-1 border-t border-border bg-bg px-3 py-3 xl:hidden">
           {NAV_ITEMS.map((item, index) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-fg hover:bg-surface"><item.icon className="size-4 text-primary" />{labels[index]}</Link>)}
-          <a href={WINDOWS_DOWNLOAD_URL} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface"><Download className="size-4" />{t("Скачать AutoFix для Windows")}</a>
+          {!isDesktop && <a href={WINDOWS_DOWNLOAD_URL} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface"><Download className="size-4" />{t("Скачать AutoFix для Windows")}</a>}
           <div className="border-t border-border pt-2">{isPending ? null : user ? <UserButton /> : <Link to="/login" onClick={() => setOpen(false)} className="flex min-h-11 items-center px-3 text-sm text-fg">{signInLabel}</Link>}</div>
         </nav> : null}
       </header>
