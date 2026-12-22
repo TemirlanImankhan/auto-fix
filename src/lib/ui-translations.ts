@@ -1,4 +1,6 @@
 export const uiTranslations: Record<string, readonly [string, string]> = {
+  "Спросить у ChatGPT": ["Ask ChatGPT", "ChatGPT-ден сұрау"],
+  "Объясни результат диагностики и предложи безопасные следующие шаги.": ["Explain this diagnostic result and suggest safe next steps.", "Диагностика нәтижесін түсіндіріп, қауіпсіз келесі қадамдарды ұсын."],
   "по всем авто": ["for all cars", "барлық көлік бойынша"],
   "по выбранному авто": ["for selected car", "таңдалған көлік бойынша"],
   "Пора запланировать": ["Due to plan", "Жоспарлау уақыты келді"],
