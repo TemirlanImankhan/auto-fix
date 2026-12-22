@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/avatar";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, Navigate } from "@tanstack/react-router";
 import { GROK_PROVIDERS, authEnabled, signIn, signOut } from "./client";
@@ -102,17 +103,7 @@ export function UserButton() {
   const label = user.displayName ?? user.primaryEmail ?? "Аккаунт";
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface px-2 py-1.5">
-      {user.profileImageUrl ? (
-        <img
-          src={user.profileImageUrl}
-          alt=""
-          className="size-7 rounded-full object-cover"
-        />
-      ) : (
-        <span className="grid size-7 place-items-center rounded-full bg-surface-2 text-xs font-medium text-fg">
-          {label.charAt(0).toUpperCase()}
-        </span>
-      )}
+      <Avatar src={user.profileImageUrl} name={label} className="size-8 text-xs" />
       <Link to="/account" aria-label="Открыть личный кабинет" className="max-w-40 truncate text-sm font-medium text-fg hover:text-primary">{label}</Link>
       <Link to="/settings" aria-label="Настройки" title="Настройки" className="grid size-8 place-items-center rounded-md text-muted transition-colors hover:bg-surface-2 hover:text-primary"><Settings2 className="size-4"/></Link>
       {authEnabled && !gateSession && (
