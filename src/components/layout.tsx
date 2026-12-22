@@ -9,6 +9,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { AssistantWidget } from "@/components/assistant-widget";
 import { DrivingCar } from "@/components/driving-car";
 import { RobotIllustration } from "@/components/robot-illustration";
+import { RobotMechanic } from "@/components/robot-mechanic";
 import { useSettings } from "@/lib/settings";
 import { getAutoFixDesktopBridge } from "@/lib/desktop-bridge";
 
@@ -102,6 +103,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <main className="relative isolate flex-1">
         {pathname !== "/" && <div className={`page-robot page-robot-${pathname.length % 3}`} aria-hidden="true"><RobotIllustration variant={pathname.length % 3} /></div>}
         <DrivingCar /><BackNavigation />{children}
+        <div className="mechanic-scene" aria-hidden="true"><RobotMechanic /></div>
       </main>
       <Link to="/services" aria-label={settings.language === "en" ? "Nearby services and map" : settings.language === "kk" ? "Жақын сервистер картасы" : "Карта и автосервисы рядом"} title={settings.language === "en" ? "Nearby services" : settings.language === "kk" ? "Жақын сервистер" : "Автосервисы рядом"} className="fixed bottom-4 left-4 z-50 grid size-11 place-items-center rounded-full border border-border bg-surface text-primary shadow-lg transition hover:-translate-y-0.5 hover:border-primary/60 hover:bg-surface-2 sm:bottom-6 sm:left-6">
         <MapPinned className="size-5"/>

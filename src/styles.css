@@ -89,6 +89,20 @@
 }
 
 @layer components {
+  .mechanic-scene {
+    display: flex;
+    justify-content: center;
+    margin: .5rem auto;
+    pointer-events: none;
+  }
+  .robot-mechanic { width: 170px; height: auto; }
+  .mechanic-arm {
+    transform-origin: 62px 51px;
+    animation: mechanic-work 2s ease-in-out infinite;
+  }
+  .mechanic-spark { animation: mechanic-spark 2s ease-in-out infinite; }
+  @keyframes mechanic-work { 50% { transform: rotate(-12deg); } }
+  @keyframes mechanic-spark { 0%, 40%, 80%, 100% { opacity: .25; } 55% { opacity: 1; } }
   .page-robot {
     position: absolute;
     right: 3%;
