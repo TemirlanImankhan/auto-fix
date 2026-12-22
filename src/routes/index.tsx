@@ -1,4 +1,5 @@
 import { useTranslation } from "@/lib/use-translation";
+import { RobotIllustration } from "@/components/robot-illustration";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Activity, ArrowRight, ArrowUpRight, CalendarClock, CarFront, ClipboardList, FlaskConical, Gauge, ShieldAlert, Sparkles } from "lucide-react";
@@ -25,6 +26,7 @@ function Home() {
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-5 md:px-6 md:pt-8">
       <section className="autofix-panel relative isolate overflow-hidden rounded-[1.5rem] px-5 py-8 sm:px-8 md:min-h-[390px] md:px-12 md:py-12">
+        <div className="hero-robot" aria-hidden="true"><RobotIllustration /></div>
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_84%_46%,rgb(153_202_92_/_15%),transparent_43%)]" />
         <div className="pointer-events-none absolute -right-16 -top-24 -z-10 size-80 rounded-full border border-primary/10 md:right-16 md:top-1/2 md:size-[410px] md:-translate-y-1/2" />
         <div className="pointer-events-none absolute -right-2 -top-10 -z-10 size-60 rounded-full border border-primary/10 md:right-28 md:top-1/2 md:size-[290px] md:-translate-y-1/2" />

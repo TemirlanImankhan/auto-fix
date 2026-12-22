@@ -8,6 +8,7 @@ import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { AssistantWidget } from "@/components/assistant-widget";
 import { DrivingCar } from "@/components/driving-car";
+import { RobotIllustration } from "@/components/robot-illustration";
 import { useSettings } from "@/lib/settings";
 
 const NAV = {
@@ -46,7 +47,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh flex flex-col">
+        <div className="navbar-snow" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, i) => <span key={i} style={{
+            left: `${(i * 37 + 7) % 100}%`,
+            animationDelay: `-${(i * 0.73) % 6}s`,
+            animationDuration: `${3 + (i % 5) * 0.7}s`,
+            width: `${2 + i % 3}px`,
+            height: `${2 + i % 3}px`,
+          }} />)}
+        </div>
       <header className="autofix-navbar sticky top-0 z-30 border-b border-border/80 bg-bg/90 backdrop-blur-xl">
+
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 md:px-6">
           <Link to="/" className="flex min-h-11 items-center gap-2.5">
             <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-fg shadow-[0_0_28px_rgb(198_243_107_/_18%)]"><Wrench className="size-4" strokeWidth={2.4} /></span>
@@ -84,7 +95,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <div className="border-t border-border pt-2">{isPending ? null : user ? <UserButton /> : <Link to="/login" onClick={() => setOpen(false)} className="flex min-h-11 items-center px-3 text-sm text-fg">{signInLabel}</Link>}</div>
         </nav> : null}
       </header>
-      <main className="flex-1"><DrivingCar /><BackNavigation />{children}</main>
+      <main className="relative isolate flex-1">
+        {pathname !== "/" && <div className={`page-robot page-robot-${pathname.length % 3}`} aria-hidden="true"><RobotIllustration variant={pathname.length % 3} /></div>}
+        <DrivingCar /><BackNavigation />{children}
+      </main>
       <Link to="/services" aria-label={settings.language === "en" ? "Nearby services and map" : settings.language === "kk" ? "Жақын сервистер картасы" : "Карта и автосервисы рядом"} title={settings.language === "en" ? "Nearby services" : settings.language === "kk" ? "Жақын сервистер" : "Автосервисы рядом"} className="fixed bottom-4 left-4 z-50 grid size-11 place-items-center rounded-full border border-border bg-surface text-primary shadow-lg transition hover:-translate-y-0.5 hover:border-primary/60 hover:bg-surface-2 sm:bottom-6 sm:left-6">
         <MapPinned className="size-5"/>
       </Link>
