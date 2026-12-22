@@ -1,3 +1,4 @@
+import { ProfilePhoto } from "@/components/profile-photo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Activity, ArrowRight, CalendarClock, CarFront, ClipboardList, ShieldCheck, Wrench } from "lucide-react";
@@ -79,7 +80,7 @@ function AccountPage() {
   return <div className="mx-auto max-w-5xl px-4 py-8 md:py-12">
     <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">Ваш профиль · AutoFix</p>
     <section className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-border bg-surface p-5 md:p-7">
-      {user?.profileImageUrl ? <img src={user.profileImageUrl} alt="" className="size-16 rounded-full border border-border object-cover" /> : <div className="grid size-16 place-items-center rounded-full border border-border bg-bg font-display text-2xl text-primary">{initials || "A"}</div>}
+      <ProfilePhoto src={user?.profileImageUrl ?? null} name={displayName} />
       <div className="min-w-0 flex-1"><h1 className="font-display text-4xl tracking-tight">Личный кабинет</h1><p className="mt-1 truncate text-sm text-fg">{displayName}</p><p className="mt-1 truncate text-sm text-muted">{user?.primaryEmail || "Email не указан"}</p></div>
       <div className="flex items-center gap-2 rounded-md border border-border px-3 py-2 text-xs text-muted"><ShieldCheck className="size-4 text-primary"/> Личные данные аккаунта</div>
     </section>

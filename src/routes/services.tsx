@@ -1,3 +1,4 @@
+import { TtlCache } from "@/lib/ttl-cache";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, ArrowUpRight, LocateFixed, MapPinned, Navigation, Phone, Search } from "lucide-react";
 import { useRef, useState } from "react";
@@ -91,7 +92,7 @@ function ServicesPage() {
   const [searched, setSearched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const cache = useRef(new Map<string, Place[]>());
+  const cache = useRef(new TtlCache<string, Place[]>(300000, 30));
 
   async function searchAt(lat: number, lon: number) {
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
