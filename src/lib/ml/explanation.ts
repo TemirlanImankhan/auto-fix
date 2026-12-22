@@ -1,7 +1,15 @@
 import type { RankedFault } from "./engine";
+import type { Language } from "../i18n";
+import { localizedFault } from "./localized-faults";
 
 /** Build a repeatable, offline explanation for a model prediction. */
-export function explainDiagnosis(winner: RankedFault, symptoms: string[]): string {
+export function explainDiagnosis(winner: RankedFault, symptoms: string[], language: Language = "ru"): string {
+  if (language !== "ru") {
+    const fault = localizedFault(winner.id, language);
+    const percent = Math.round(winner.probability * 100);
+    if (language === "en") return `Model category: ${fault?.label ?? ""} (${percent}%). This is a statistical estimate, not a confirmed diagnosis. ${fault?.recommendation ?? ""}`;
+    return `Модель санаты: ${fault?.label ?? ""} (${percent}%). Бұл статистикалық бағалау, расталған диагноз емес. ${fault?.recommendation ?? ""}`;
+  }
   const confidence =
     winner.probability >= 0.7
       ? "Для введённых данных модель оценивает этот вариант как наиболее вероятный."

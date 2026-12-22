@@ -252,3 +252,38 @@ export const createDiagnosis = createServerFn({ method: "POST" })
     `;
     return { ...rows[0], carId: data.carId, carLabel, input: data.input, result } satisfies StoredDiagnosis;
   });
+
+const offlineDiagnosisBatch = z.object({
+  reports: z.array(z.object({
+    syncId: z.string().uuid(),
+    createdAt: z.string().datetime(),
+    input: diagnosisInput,
+  })).min(1).max(20).refine(
+    (reports) => new Set(reports.map((report) => report.syncId)).size === reports.length,
+    "В пакете есть повторяющиеся офлайн-отчёты",
+  ),
+});
+
+export const syncOfflineDiagnoses = createServerFn({ method: "POST" })
+  .validator((input: unknown) => offlineDiagnosisBatch.parse(input))
+  .middleware([authMiddleware])
+  .handler(async ({ context, data }) => {
+    const sql = await getSql();
+    const synced: { syncId: string; id: number }[] = [];
+    for (const report of data.reports) {
+      const carLabel = `${report.input.brand} ${report.input.model} ${report.input.year}`;
+      const result = diagnose(report.input);
+      await sql`
+        insert into diagnoses (user_id, car_id, car_label, input, result, desktop_sync_id, created_at)
+        values (${context.userId}, null, ${carLabel}, ${JSON.stringify(report.input)}::jsonb,
+          ${JSON.stringify(result)}::jsonb, ${report.syncId}, ${report.createdAt}::timestamptz)
+        on conflict (user_id, desktop_sync_id) do nothing
+      `;
+      const rows = await sql<{ id: number }>`
+        select id from diagnoses where user_id = ${context.userId} and desktop_sync_id = ${report.syncId} limit 1
+      `;
+      if (!rows[0]) throw new Error("Не удалось подтвердить синхронизацию офлайн-отчёта");
+      synced.push({ syncId: report.syncId, id: rows[0].id });
+    }
+    return synced;
+  });

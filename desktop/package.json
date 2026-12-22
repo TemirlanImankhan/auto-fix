@@ -1,6 +1,6 @@
 {
   "name": "autofix-desktop",
-  "version": "1.0.0",
+  "version": "1.1.2",
   "private": true,
   "description": "Windows desktop installer for AutoFix",
   "author": "TemirlanImankhan",
@@ -20,9 +20,16 @@
       "output": "dist"
     },
     "files": [
+      "app-preload.cjs",
       "main.cjs",
       "preload.cjs",
       "setup.html"
+    ],
+    "extraResources": [
+      {
+        "from": "build/offline",
+        "to": "offline"
+      }
     ],
     "win": {
       "target": "nsis",

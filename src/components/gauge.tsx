@@ -1,6 +1,8 @@
+import { useTranslation } from "@/lib/use-translation";
 import { cn } from "@/lib/utils";
 
 export function Gauge({ value, className }: { value: number; className?: string }) {
+  const t = useTranslation();
   const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
   const r = 42;
   const c = 2 * Math.PI * r;
@@ -23,7 +25,7 @@ export function Gauge({ value, className }: { value: number; className?: string 
       <div className="absolute inset-0 grid place-items-center">
         <div className="text-center">
           <div className="font-display text-4xl tabular-nums text-fg leading-none">{pct}</div>
-          <div className="text-[10px] uppercase tracking-widest text-muted mt-1">вероятность</div>
+          <div className="text-[10px] uppercase tracking-widest text-muted mt-1">{t("вероятность")}</div>
         </div>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "@/lib/use-translation";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Activity, ArrowRight, ArrowUpRight, CalendarClock, CarFront, ClipboardList, FlaskConical, Gauge, ShieldAlert, Sparkles } from "lucide-react";
@@ -8,6 +9,7 @@ import { useCurrentUserState } from "@/lib/auth/use-current-user";
 export const Route = createFileRoute("/")({ component: Home });
 
 function Home() {
+  const t = useTranslation();
   const { user, isPending } = useCurrentUserState();
   const [counts, setCounts] = useState<{ cars: number; diagnoses: number; maintenance: number } | null>(null);
 
@@ -28,13 +30,13 @@ function Home() {
         <div className="pointer-events-none absolute -right-2 -top-10 -z-10 size-60 rounded-full border border-primary/10 md:right-28 md:top-1/2 md:size-[290px] md:-translate-y-1/2" />
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary"><Sparkles className="size-3.5"/>Auto care, made clearer</div>
-          <h1 className="mt-6 max-w-xl font-display text-4xl font-semibold leading-[1.04] tracking-[-0.045em] sm:text-5xl md:text-6xl">Автомобиль<br className="hidden sm:block"/> под контролем<span className="text-primary">.</span></h1>
-          <p className="mt-5 max-w-lg text-sm leading-6 text-muted sm:text-base sm:leading-7">Соберите историю автомобиля в одном месте: предварительная проверка симптомов, гараж и плановое обслуживание.</p>
+          <h1 className="mt-6 max-w-xl font-display text-4xl font-semibold leading-[1.04] tracking-[-0.045em] sm:text-5xl md:text-6xl">{t("Автомобиль")}<br className="hidden sm:block"/> {t("под контролем")}<span className="text-primary">.</span></h1>
+          <p className="mt-5 max-w-lg text-sm leading-6 text-muted sm:text-base sm:leading-7">{t("Соберите историю автомобиля в одном месте: предварительная проверка симптомов, гараж и плановое обслуживание.")}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link to="/diagnose"><Button size="lg" className="min-h-12 rounded-xl px-5"><Activity className="size-4"/>Проверить симптомы<ArrowRight className="size-4"/></Button></Link>
-            <Link to="/cars"><Button variant="outline" size="lg" className="min-h-12 rounded-xl border-border bg-surface/70 px-5"><CarFront className="size-4"/>Мой гараж</Button></Link>
+            <Link to="/diagnose"><Button size="lg" className="min-h-12 rounded-xl px-5"><Activity className="size-4"/>{t("Проверить симптомы")}<ArrowRight className="size-4"/></Button></Link>
+            <Link to="/cars"><Button variant="outline" size="lg" className="min-h-12 rounded-xl border-border bg-surface/70 px-5"><CarFront className="size-4"/>{t("Мой гараж")}</Button></Link>
           </div>
-          <div className="mt-7 flex items-center gap-2 text-xs text-muted"><span className="size-1.5 rounded-full bg-primary"/>Личные данные хранятся отдельно в вашем аккаунте</div>
+          <div className="mt-7 flex items-center gap-2 text-xs text-muted"><span className="size-1.5 rounded-full bg-primary"/>{t("Личные данные хранятся отдельно в вашем аккаунте")}</div>
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-3 hidden h-[340px] w-[450px] md:block">
           <div className="absolute bottom-7 left-4 right-4 h-px bg-gradient-to-r from-transparent via-primary/35 to-transparent" />
@@ -64,8 +66,8 @@ function Home() {
 
       <section className="mt-12">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">AutoFix tools</p><h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Всё важное для вашего авто</h2></div>
-          <span className="text-sm text-muted">Три простых шага к порядку</span>
+          <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">AutoFix tools</p><h2 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{t("Всё важное для вашего авто")}</h2></div>
+          <span className="text-sm text-muted">{t("Три простых шага к порядку")}</span>
         </div>
         <div className="mt-5 grid gap-3 md:grid-cols-3">
           <FeatureCard icon={Activity} number="01" title="Проверить симптомы" text="Отметьте наблюдаемые признаки и получите предварительную гипотезу с объяснением." to="/diagnose" action="Начать проверку" />
@@ -75,20 +77,22 @@ function Home() {
       </section>
 
       <section className="mt-5 grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(260px,0.72fr)]">
-        <Link to="/history" className="autofix-panel group flex min-h-36 items-center gap-4 p-5 transition-colors hover:border-primary/40 sm:p-6"><span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-border bg-surface-2 text-primary"><ClipboardList className="size-5"/></span><span className="min-w-0 flex-1"><span className="block text-lg font-semibold">История проверок</span><span className="mt-1 block text-sm leading-5 text-muted">Возвращайтесь к сохранённым результатам диагностики.</span></span><ArrowUpRight className="size-5 shrink-0 text-muted transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary"/></Link>
-        <Link to="/research" className="group flex min-h-36 items-center gap-4 rounded-2xl border border-border bg-surface/60 p-5 transition-colors hover:border-primary/40 sm:p-6"><span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-border bg-bg text-primary"><FlaskConical className="size-5"/></span><span className="min-w-0 flex-1"><span className="block text-lg font-semibold">Методика проекта</span><span className="mt-1 block text-sm leading-5 text-muted">Алгоритмы, метрики и ограничения модели.</span></span><ArrowUpRight className="size-5 shrink-0 text-muted transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary"/></Link>
+        <Link to="/history" className="autofix-panel group flex min-h-36 items-center gap-4 p-5 transition-colors hover:border-primary/40 sm:p-6"><span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-border bg-surface-2 text-primary"><ClipboardList className="size-5"/></span><span className="min-w-0 flex-1"><span className="block text-lg font-semibold">{t("История проверок")}</span><span className="mt-1 block text-sm leading-5 text-muted">{t("Возвращайтесь к сохранённым результатам диагностики.")}</span></span><ArrowUpRight className="size-5 shrink-0 text-muted transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary"/></Link>
+        <Link to="/research" className="group flex min-h-36 items-center gap-4 rounded-2xl border border-border bg-surface/60 p-5 transition-colors hover:border-primary/40 sm:p-6"><span className="grid size-12 shrink-0 place-items-center rounded-2xl border border-border bg-bg text-primary"><FlaskConical className="size-5"/></span><span className="min-w-0 flex-1"><span className="block text-lg font-semibold">{t("Методика проекта")}</span><span className="mt-1 block text-sm leading-5 text-muted">{t("Алгоритмы, метрики и ограничения модели.")}</span></span><ArrowUpRight className="size-5 shrink-0 text-muted transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary"/></Link>
       </section>
 
-      <div className="mt-6 flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary/[0.045] p-4 sm:p-5"><ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary"/><p className="text-xs leading-5 text-muted sm:text-sm">AutoFix помогает вести данные автомобиля и предварительно оценивать симптомы. Результат не заменяет осмотр и заключение автомеханика.</p></div>
-      {!isPending && !user ? <div className="mt-5 text-center"><Link to="/login" className="inline-flex"><Button variant="outline" className="rounded-xl">Создать личный аккаунт<ArrowRight className="size-4"/></Button></Link></div> : null}
+      <div className="mt-6 flex items-start gap-3 rounded-2xl border border-primary/20 bg-primary/[0.045] p-4 sm:p-5"><ShieldAlert className="mt-0.5 size-4 shrink-0 text-primary"/><p className="text-xs leading-5 text-muted sm:text-sm">{t("AutoFix помогает вести данные автомобиля и предварительно оценивать симптомы. Результат не заменяет осмотр и заключение автомеханика.")}</p></div>
+      {!isPending && !user ? <div className="mt-5 text-center"><Link to="/login" className="inline-flex"><Button variant="outline" className="rounded-xl">{t("Создать личный аккаунт")}<ArrowRight className="size-4"/></Button></Link></div> : null}
     </div>
   );
 }
 
 function Metric({ icon: Icon, label, value }: { icon: typeof Activity; label: string; value: number | undefined | null }) {
-  return <div className="rounded-2xl border border-border/80 bg-surface/70 p-4 sm:p-5"><div className="flex items-center gap-2 text-xs text-muted"><Icon className="size-4 text-primary"/>{label}</div><div className="mt-3 font-display text-3xl font-semibold tracking-tight text-fg">{value === undefined ? <span className="inline-block h-8 w-10 animate-pulse rounded bg-surface-2 align-middle"/> : value ?? "—"}</div></div>;
+  const t = useTranslation();
+  return <div className="rounded-2xl border border-border/80 bg-surface/70 p-4 sm:p-5"><div className="flex items-center gap-2 text-xs text-muted"><Icon className="size-4 text-primary"/>{t(label)}</div><div className="mt-3 font-display text-3xl font-semibold tracking-tight text-fg">{value === undefined ? <span className="inline-block h-8 w-10 animate-pulse rounded bg-surface-2 align-middle"/> : value ?? "—"}</div></div>;
 }
 
 function FeatureCard({ icon: Icon, number, title, text, to, action }: { icon: typeof Activity; number: string; title: string; text: string; to: "/diagnose" | "/cars" | "/maintenance"; action: string }) {
-  return <Link to={to} className="autofix-panel group flex min-h-60 flex-col p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/45 sm:p-6"><div className="flex items-start justify-between"><span className="grid size-11 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"><Icon className="size-5"/></span><span className="font-mono text-xs text-muted">{number}</span></div><h3 className="mt-6 text-xl font-semibold tracking-tight">{title}</h3><p className="mt-2 flex-1 text-sm leading-6 text-muted">{text}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary">{action}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1"/></span></Link>;
+  const t = useTranslation();
+  return <Link to={to} className="autofix-panel group flex min-h-60 flex-col p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/45 sm:p-6"><div className="flex items-start justify-between"><span className="grid size-11 place-items-center rounded-2xl border border-primary/20 bg-primary/10 text-primary"><Icon className="size-5"/></span><span className="font-mono text-xs text-muted">{number}</span></div><h3 className="mt-6 text-xl font-semibold tracking-tight">{t(title)}</h3><p className="mt-2 flex-1 text-sm leading-6 text-muted">{t(text)}</p><span className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-primary">{t(action)}<ArrowRight className="size-4 transition-transform group-hover:translate-x-1"/></span></Link>;
 }

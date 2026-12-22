@@ -3,6 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import { AppLayout } from "@/components/layout";
 import { SettingsProvider } from "@/lib/settings";
+import { DesktopOfflineSync } from "@/components/desktop-offline-sync";
 import appCss from "../styles.css?url";
 
 const APP_NAME = "AutoFix AI";
@@ -43,6 +44,7 @@ export const Route = createRootRoute({
         <AuthProvider>
           <SettingsProvider>
             <AppLayout>
+              <DesktopOfflineSync />
               <Outlet />
             </AppLayout>
           </SettingsProvider>

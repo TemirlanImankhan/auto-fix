@@ -1,3 +1,4 @@
+import { useTranslation } from "@/lib/use-translation";
 import { Avatar } from "@/components/avatar";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Link, Navigate } from "@tanstack/react-router";
@@ -90,6 +91,7 @@ export function SignInButtons() {
  * straight back in, so a sign-out control there is a broken loop.
  */
 export function UserButton() {
+  const t = useTranslation();
   const user = useCurrentUser();
   // Sign-out can take a moment (and can fail when deployed), so the control
   // shows it is working and cannot be fired twice.
@@ -117,7 +119,7 @@ export function UserButton() {
           }}
           className="cursor-pointer rounded px-2 py-1 text-xs text-muted hover:bg-surface-2 hover:text-fg disabled:cursor-wait"
         >
-          {signingOut ? "Выходим…" : "Выйти"}
+          {signingOut ? t("Выходим…") : t("Выйти")}
         </button>
       )}
     </div>

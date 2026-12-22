@@ -3,6 +3,7 @@ const { readFile, writeFile } = require("node:fs/promises");
 const path = require("node:path");
 
 const settingsPath = () => path.join(app.getPath("userData"), "settings.json");
+const offlineReportsPath = () => path.join(app.getPath("userData"), "offline-diagnoses.enc");
 let mainWindow;
 
 function normalizeSiteUrl(raw) {
@@ -30,6 +31,58 @@ async function readSiteUrl() {
     if (error.code === "ENOENT") return null;
     throw error;
   }
+}
+
+async function readOfflineReports() {
+  try {
+    const encrypted = Buffer.from(await readFile(offlineReportsPath()));
+    if (!app.safeStorage?.isEncryptionAvailable()) return [];
+    const decrypted = app.safeStorage.decryptString(encrypted);
+    const reports = JSON.parse(decrypted);
+    return Array.isArray(reports) ? reports : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeOfflineReports(reports) {
+  if (!app.safeStorage?.isEncryptionAvailable()) {
+    throw new Error("Безопасное локальное хранилище Windows недоступно.");
+  }
+  await writeFile(offlineReportsPath(), app.safeStorage.encryptString(JSON.stringify(reports)), "utf8");
+}
+
+function installOfflineSerialPermissions(window) {
+  const ses = window.webContents.session;
+  ses.setPermissionCheckHandler((contents, permission) =>
+    permission === "serial" && contents === window.webContents,
+  );
+  ses.setPermissionRequestHandler((contents, permission, callback) =>
+    callback(permission === "serial" && contents === window.webContents),
+  );
+  ses.setDevicePermissionHandler((details) => details.deviceType === "serial");
+}
+
+function createOfflineWindow() {
+  if (mainWindow && !mainWindow.isDestroyed()) mainWindow.close();
+  mainWindow = new BrowserWindow({
+    width: 1440,
+    height: 960,
+    minWidth: 860,
+    minHeight: 640,
+    title: "AutoFix — офлайн",
+    backgroundColor: "#0b1110",
+    webPreferences: {
+      preload: path.join(__dirname, "app-preload.cjs"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+    },
+  });
+  installOfflineSerialPermissions(mainWindow);
+  const packed = path.join(process.resourcesPath, "offline", "index.html");
+  const unpacked = path.join(__dirname, "build", "offline", "index.html");
+  void mainWindow.loadFile(require("node:fs").existsSync(packed) ? packed : unpacked);
 }
 
 function createSetupWindow() {
@@ -120,7 +173,32 @@ function createAppWindow(siteUrl) {
   });
   installSerialPermissions(mainWindow, siteUrl);
   void mainWindow.loadURL(siteUrl);
+  mainWindow.webContents.on("did-fail-load", (_event, errorCode) => {
+    if (errorCode === -3) return;
+    createOfflineWindow();
+  });
 }
+
+ipcMain.handle("autofix:offline-list", async () => readOfflineReports());
+
+ipcMain.handle("autofix:offline-save", async (_event, report) => {
+  if (!report || typeof report.id !== "string" || typeof report.createdAt !== "string" || !report.input) {
+    throw new Error("Некорректный офлайн-отчёт.");
+  }
+  const reports = await readOfflineReports();
+  const next = [report, ...reports.filter((item) => item.id !== report.id)].slice(0, 500);
+  await writeOfflineReports(next);
+  return true;
+});
+
+ipcMain.handle("autofix:offline-remove", async (_event, ids) => {
+  if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string")) {
+    throw new Error("Некорректный список отчётов.");
+  }
+  const reports = await readOfflineReports();
+  await writeOfflineReports(reports.filter((item) => !ids.includes(item.id)));
+  return true;
+});
 
 ipcMain.handle("autofix:save-site-url", async (event, raw) => {
   if (!event.senderFrame.url.startsWith("file://")) {
@@ -139,6 +217,7 @@ app.whenReady().then(async () => {
     label: "AutoFix",
     submenu: [
       { label: "Изменить адрес веб-версии", click: createSetupWindow },
+      { label: "Открыть офлайн-режим", click: createOfflineWindow },
       { type: "separator" },
       { role: "quit", label: "Выйти" },
     ],

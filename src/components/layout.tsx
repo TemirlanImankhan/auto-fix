@@ -1,10 +1,13 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useTranslation } from "@/lib/use-translation";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
+import { ArrowLeft } from "lucide-react";
 import { Activity, CalendarClock, CarFront, ClipboardList, Download, FlaskConical, MapPinned, Menu, Wrench, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { UserButton } from "@/lib/auth/gates";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { AssistantWidget } from "@/components/assistant-widget";
+import { DrivingCar } from "@/components/driving-car";
 import { useSettings } from "@/lib/settings";
 
 const NAV = {
@@ -18,17 +21,32 @@ const NAV_ITEMS = [
 ] as const;
 const WINDOWS_DOWNLOAD_URL = "https://github.com/TemirlanImankhan/auto-fix/releases/latest/download/AutoFix-Setup.exe";
 
+function BackNavigation() {
+  const router = useRouter();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { settings } = useSettings();
+  if (pathname === "/") return null;
+  const label = settings.language === "en" ? "Back" : settings.language === "kk" ? "Артқа" : "Назад";
+  return <div className="mx-auto max-w-7xl px-4 pt-4 md:px-6">
+    <button type="button" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-surface px-3 text-sm text-muted hover:text-fg" onClick={() => {
+      if (router.history.canGoBack()) router.history.back();
+      else void router.navigate({ to: "/" });
+    }}><ArrowLeft className="size-4"/>{label}</button>
+  </div>;
+}
+
 export function AppLayout({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
   const { user, isPending } = useCurrentUserState();
   const { settings } = useSettings();
+  const t = useTranslation();
   const labels = NAV[settings.language];
   const signInLabel = settings.language === "en" ? "Sign in" : settings.language === "kk" ? "Кіру" : "Войти";
 
   return (
     <div className="min-h-dvh flex flex-col">
-      <header className="sticky top-0 z-30 border-b border-border/80 bg-bg/90 backdrop-blur-xl">
+      <header className="autofix-navbar sticky top-0 z-30 border-b border-border/80 bg-bg/90 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 md:px-6">
           <Link to="/" className="flex min-h-11 items-center gap-2.5">
             <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-fg shadow-[0_0_28px_rgb(198_243_107_/_18%)]"><Wrench className="size-4" strokeWidth={2.4} /></span>
@@ -54,7 +72,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             )}
           </div>
           <a href={WINDOWS_DOWNLOAD_URL} className="hidden min-h-10 items-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-fg transition-colors hover:bg-primary/90 md:inline-flex">
-            <Download className="size-4" />Скачать
+            <Download className="size-4" />{t("Скачать")}
           </a>
           <button type="button" className="grid size-10 place-items-center rounded-xl border border-border bg-surface text-fg xl:hidden" onClick={() => setOpen((v) => !v)} aria-label={open ? "Закрыть меню" : "Открыть меню"}>
             {open ? <X className="size-4" /> : <Menu className="size-4" />}
@@ -62,15 +80,16 @@ export function AppLayout({ children }: { children: ReactNode }) {
         </div>
         {open ? <nav className="grid gap-1 border-t border-border bg-bg px-3 py-3 xl:hidden">
           {NAV_ITEMS.map((item, index) => <Link key={item.to} to={item.to} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm text-fg hover:bg-surface"><item.icon className="size-4 text-primary" />{labels[index]}</Link>)}
-          <a href={WINDOWS_DOWNLOAD_URL} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface"><Download className="size-4" />Скачать AutoFix для Windows</a>
+          <a href={WINDOWS_DOWNLOAD_URL} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-primary hover:bg-surface"><Download className="size-4" />{t("Скачать AutoFix для Windows")}</a>
           <div className="border-t border-border pt-2">{isPending ? null : user ? <UserButton /> : <Link to="/login" onClick={() => setOpen(false)} className="flex min-h-11 items-center px-3 text-sm text-fg">{signInLabel}</Link>}</div>
         </nav> : null}
       </header>
-      <main className="flex-1">{children}</main>
+      <main className="flex-1"><DrivingCar /><BackNavigation />{children}</main>
       <Link to="/services" aria-label={settings.language === "en" ? "Nearby services and map" : settings.language === "kk" ? "Жақын сервистер картасы" : "Карта и автосервисы рядом"} title={settings.language === "en" ? "Nearby services" : settings.language === "kk" ? "Жақын сервистер" : "Автосервисы рядом"} className="fixed bottom-4 left-4 z-50 grid size-11 place-items-center rounded-full border border-border bg-surface text-primary shadow-lg transition hover:-translate-y-0.5 hover:border-primary/60 hover:bg-surface-2 sm:bottom-6 sm:left-6">
         <MapPinned className="size-5"/>
       </Link>
       {settings.showAssistant ? <AssistantWidget /> : null}
+      <DrivingCar alternate />
       <footer className="border-t border-border/80 px-4 py-6 text-center text-xs text-muted">
         <span className="font-semibold text-fg">AutoFix<span className="text-primary">.</span></span> · {settings.language === "en" ? "Digital car ownership assistant" : settings.language === "kk" ? "Көлік иесіне арналған цифрлық көмекші" : "цифровой помощник владельца автомобиля"} · <Link to="/about" className="text-primary hover:underline">{settings.language === "en" ? "About" : settings.language === "kk" ? "Жоба туралы" : "О проекте"}</Link> · 2026
       </footer>

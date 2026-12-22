@@ -278,7 +278,9 @@ function tokenIdentityKey(token: string): string {
             .digest("base64url");
         }
       }
-    } catch {}
+    } catch {
+      // Invalid or expired connector payloads are handled as not-ready below.
+    }
   }
   return createHash("sha256").update(token).digest("base64url");
 }
